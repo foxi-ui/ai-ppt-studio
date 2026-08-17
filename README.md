@@ -100,3 +100,7 @@ node test-smoke.mjs     # 本地生成引擎 + AI JSON 解析冒烟测试
 node test-export.mjs    # PPTX 导出冒烟测试（生成 smoke-test.pptx）
 node test-settings.mjs  # 配置模型迁移 + 服务商预设完整性测试
 ```
+
+## 文档
+
+- `docs/local-generation-improvement-plan.md` — 本地生成引擎改进方案（Intl.Segmenter 分句 / markdown-it 解析 / TextRank 关键句抽取 / 本地小模型），待实施参考
