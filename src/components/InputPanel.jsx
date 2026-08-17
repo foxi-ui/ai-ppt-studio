@@ -1,6 +1,7 @@
 // 文字输入面板：粘贴文字 -> 一键生成 PPT
 import { useRef } from 'react'
 import { maskKey, providerLabel } from '../lib/settings.js'
+import { QUICK_PROVIDERS, getProvider } from '../lib/providers.js'
 
 export const SAMPLE_TEXT = `# AI 正在重塑办公方式
 
@@ -28,7 +29,7 @@ export const SAMPLE_TEXT = `# AI 正在重塑办公方式
 
 export default function InputPanel({
   text, onTextChange,
-  activeConfig, onOpenSettings,
+  activeConfig, onOpenSettings, onQuickConfig,
   onGenerateAI, onGenerateLocal,
   busy, status, hasDeck,
 }) {
@@ -41,7 +42,7 @@ export default function InputPanel({
 
   return (
     <div className="input-panel">
-      <button type="button" className="api-trigger" onClick={onOpenSettings}>
+      <button type="button" className="api-trigger" onClick={() => onOpenSettings(null)}>
         <span className="api-trigger-icon">🤖</span>
         <span className="api-trigger-text">
           <strong>AI 接口配置</strong>
@@ -53,6 +54,24 @@ export default function InputPanel({
         </span>
         <span className="api-trigger-arrow">⚙</span>
       </button>
+
+      <div className="quick-config">
+        <span className="quick-config-label">⚡ 快速接入：</span>
+        <div className="quick-config-chips">
+          {QUICK_PROVIDERS.map((pid) => (
+            <button
+              key={pid}
+              type="button"
+              className={`quick-chip ${activeConfig?.provider === pid ? 'is-active' : ''}`}
+              onClick={() => onQuickConfig(pid)}
+              title={getProvider(pid).note}
+            >
+              {getProvider(pid).name}
+            </button>
+          ))}
+        </div>
+        <p className="quick-config-hint">点一下服务商 → 粘贴 Key → 回车即保存，全程不到 10 秒</p>
+      </div>
 
       <div className="input-head">
         <span>📝 输入文字内容</span>

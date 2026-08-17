@@ -1,15 +1,7 @@
 // 主流 AI 服务商预设（均为 OpenAI 兼容 Chat Completions 接口）
-// 选择服务商后会自动填充 Base URL 与模型，用户只需填写备注和 API Key
+// 按常用程度排序：选择服务商后自动填充 Base URL 与模型，用户只需填写备注和 API Key
 
 export const PROVIDERS = [
-  {
-    id: 'openai',
-    name: 'OpenAI',
-    base: 'https://api.openai.com/v1',
-    models: ['gpt-4o-mini', 'gpt-4o', 'gpt-4.1-mini'],
-    defaultModel: 'gpt-4o-mini',
-    note: '官方接口，全球通用',
-  },
   {
     id: 'deepseek',
     name: 'DeepSeek 深度求索',
@@ -17,6 +9,14 @@ export const PROVIDERS = [
     models: ['deepseek-chat', 'deepseek-reasoner'],
     defaultModel: 'deepseek-chat',
     note: '性价比高，中文友好',
+  },
+  {
+    id: 'openai',
+    name: 'OpenAI',
+    base: 'https://api.openai.com/v1',
+    models: ['gpt-4o-mini', 'gpt-4o', 'gpt-4.1-mini'],
+    defaultModel: 'gpt-4o-mini',
+    note: '官方接口，全球通用',
   },
   {
     id: 'moonshot',
@@ -67,6 +67,14 @@ export const PROVIDERS = [
     note: '开源模型聚合，注册送额度',
   },
   {
+    id: 'ollama',
+    name: 'Ollama 本地部署',
+    base: 'http://localhost:11434/v1',
+    models: ['llama3.1', 'qwen2.5', 'deepseek-r1'],
+    defaultModel: 'llama3.1',
+    note: '本机运行，Key 可任意填写',
+  },
+  {
     id: 'minimax',
     name: 'MiniMax',
     base: 'https://api.minimax.chat/v1',
@@ -99,14 +107,6 @@ export const PROVIDERS = [
     note: '',
   },
   {
-    id: 'ollama',
-    name: 'Ollama 本地部署',
-    base: 'http://localhost:11434/v1',
-    models: ['llama3.1', 'qwen2.5', 'deepseek-r1'],
-    defaultModel: 'llama3.1',
-    note: '本机运行，Key 可任意填写',
-  },
-  {
     id: 'custom',
     name: '自定义接口',
     base: '',
@@ -116,6 +116,10 @@ export const PROVIDERS = [
   },
 ]
 
+// 输入面板「快速接入」直达的服务商（常用前几名）
+export const QUICK_PROVIDERS = ['deepseek', 'openai', 'moonshot', 'zhipu', 'qwen', 'ollama']
+
 export function getProvider(id) {
   return PROVIDERS.find((p) => p.id === id) || PROVIDERS[PROVIDERS.length - 1]
 }
+

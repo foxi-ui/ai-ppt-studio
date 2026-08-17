@@ -24,6 +24,7 @@ function loadDeck() {
 export default function App() {
   const [settings, setSettings] = useState(loadSettings)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [presetProvider, setPresetProvider] = useState(null)
   const [text, setText] = useState('')
   const [deck, setDeck] = useState(loadDeck)
   const [index, setIndex] = useState(0)
@@ -64,6 +65,13 @@ export default function App() {
   // 生成
   const runGenerate = useCallback(async (useAI) => {
     if (!text.trim()) return
+    // 快捷引导：走 AI 但没配 Key 时，直接弹出配置框
+    if (useAI && !active?.apiKey) {
+      setPresetProvider(null)
+      setSettingsOpen(true)
+      setStatus('⚠️ 使用 AI 生成前需要先配置 API Key（或点「本地生成」）')
+      return
+    }
     setBusy(true)
     setError('')
     setStatus(useAI ? '准备生成…' : '正在本地解析文字…')
@@ -241,7 +249,14 @@ export default function App() {
                 text={text}
                 onTextChange={setText}
                 activeConfig={active}
-                onOpenSettings={() => setSettingsOpen(true)}
+                onOpenSettings={(pid) => {
+                  setPresetProvider(pid)
+                  setSettingsOpen(true)
+                }}
+                onQuickConfig={(pid) => {
+                  setPresetProvider(pid)
+                  setSettingsOpen(true)
+                }}
                 onGenerateAI={() => runGenerate(true)}
                 onGenerateLocal={() => runGenerate(false)}
                 busy={busy}
@@ -289,6 +304,7 @@ export default function App() {
       {settingsOpen && (
         <SettingsModal
           settings={settings}
+          presetProvider={presetProvider}
           onChange={(next) => {
             setSettings(next)
             setSettingsOpen(false)

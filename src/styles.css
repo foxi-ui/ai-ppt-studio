@@ -338,8 +338,8 @@ select:focus, input:focus, textarea:focus { border-color: var(--accent); box-sha
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
 .modal {
-  width: min(880px, 94vw);
-  max-height: 88vh;
+  width: min(920px, 94vw);
+  max-height: 90vh;
   display: flex; flex-direction: column;
   background: var(--panel);
   border: 1px solid var(--border);
@@ -355,6 +355,7 @@ select:focus, input:focus, textarea:focus { border-color: var(--accent); box-sha
   border-bottom: 1px solid var(--border);
 }
 .modal-head h3 { font-size: 15px; }
+.modal-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
 .modal-close {
   background: none; border: none; color: var(--muted);
   font-size: 16px; cursor: pointer; padding: 4px 8px; border-radius: 6px;
@@ -363,63 +364,122 @@ select:focus, input:focus, textarea:focus { border-color: var(--accent); box-sha
 
 .modal-body {
   flex: 1; min-height: 0;
-  display: flex; gap: 16px;
-  padding: 16px 18px;
-  overflow: hidden;
+  display: flex; flex-direction: column; gap: 14px;
+  padding: 14px 18px;
+  overflow-y: auto;
 }
 
-/* 左：配置列表 */
-.cfg-list { width: 250px; flex: none; display: flex; flex-direction: column; min-height: 0; }
-.cfg-list-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-weight: 600; font-size: 13px; }
-.cfg-items { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
-.cfg-item {
-  display: flex; align-items: center; gap: 8px;
-  background: var(--bg-soft);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 8px 10px;
-  transition: all 0.12s;
-}
-.cfg-item.is-editing { border-color: var(--accent); background: rgba(108, 124, 255, 0.08); }
-.cfg-radio input { accent-color: var(--accent); cursor: pointer; }
-.cfg-item-main { flex: 1; min-width: 0; text-align: left; background: none; border: none; cursor: pointer; font-family: inherit; display: flex; flex-direction: column; gap: 2px; }
-.cfg-item-main strong { font-size: 12.5px; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cfg-item-main span { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cfg-del { background: none; border: none; cursor: pointer; font-size: 13px; opacity: 0.5; }
-.cfg-del:hover { opacity: 1; }
-.cfg-tip { font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
-
-/* 右：服务商选择 + 表单 */
-.cfg-form { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; padding-right: 4px; }
-.cfg-section-label { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+/* —— 快捷配置区 —— */
+.cfg-section-label { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
 .provider-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
 .provider-pill {
-  padding: 8px 6px;
+  padding: 9px 6px;
   background: var(--bg-soft);
   border: 1px solid var(--border);
   border-radius: 8px;
-  color: var(--fg); font-size: 12px; cursor: pointer;
+  color: var(--fg); font-size: 12.5px; cursor: pointer;
   font-family: inherit; text-align: center;
   transition: all 0.12s;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.provider-pill:hover { border-color: var(--accent-2); }
+.provider-pill:hover { border-color: var(--accent-2); transform: translateY(-1px); }
 .provider-pill.is-active {
   border-color: var(--accent);
   background: linear-gradient(135deg, rgba(108, 124, 255, 0.22), rgba(56, 189, 248, 0.14));
   color: #fff; font-weight: 600;
+  box-shadow: 0 0 0 2px rgba(108, 124, 255, 0.25);
 }
-.cfg-fields { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
-.cfg-empty { color: var(--muted); display: flex; align-items: center; justify-content: center; height: 100%; font-size: 13px; }
+
+.cfg-quick-form {
+  margin-top: 14px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.cfg-quick-row { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
+@media (max-width: 760px) { .cfg-quick-row { grid-template-columns: 1fr; } }
+.key-input-row { display: flex; gap: 8px; }
+.key-input-row input { flex: 1; }
+.key-input-row .btn { flex: none; }
+
+.cfg-quick-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cfg-quick-actions .btn-primary { padding: 9px 22px; font-size: 13.5px; }
+.test-result { font-size: 12px; }
+.test-result.ok { color: var(--green); }
+.test-result.bad { color: var(--red); }
+
+.advanced-toggle {
+  background: none; border: none; cursor: pointer;
+  color: var(--muted); font-size: 12px; font-family: inherit;
+  text-align: left; padding: 2px 0;
+}
+.advanced-toggle:hover { color: var(--accent-2); }
+.cfg-advanced { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cfg-advanced .field:first-child { grid-column: 1 / -1; }
+
+/* —— 已保存配置 —— */
+.cfg-list-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-weight: 600; font-size: 13px; }
+.cfg-items { display: flex; flex-wrap: wrap; gap: 8px; }
+.cfg-item {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 10px;
+  min-width: 230px;
+  transition: all 0.12s;
+}
+.cfg-item.is-editing { border-color: var(--accent); background: rgba(108, 124, 255, 0.08); }
+.cfg-active-badge { width: 18px; text-align: center; color: var(--green); font-weight: 700; font-size: 13px; flex: none; }
+.cfg-item-main { flex: 1; min-width: 0; text-align: left; background: none; border: none; cursor: pointer; font-family: inherit; display: flex; flex-direction: column; gap: 2px; }
+.cfg-item-main strong { font-size: 12.5px; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cfg-item-main span { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cfg-enable {
+  background: transparent; border: 1px solid var(--border); border-radius: 6px;
+  color: var(--muted); font-size: 11px; cursor: pointer; padding: 3px 8px; font-family: inherit;
+}
+.cfg-enable:hover:not(:disabled) { color: var(--green); border-color: var(--green); }
+.cfg-enable:disabled { opacity: 0.35; cursor: default; }
+.cfg-del { background: none; border: none; cursor: pointer; font-size: 13px; opacity: 0.5; }
+.cfg-del:hover { opacity: 1; }
+.cfg-tip { font-size: 11px; color: var(--muted); margin-top: 6px; }
 
 .modal-foot {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 12px 18px;
   border-top: 1px solid var(--border);
 }
-.test-area { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.test-area .test-result { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 340px; }
+.modal-flash { font-size: 12px; color: var(--green); opacity: 0; transition: opacity 0.2s; }
+.modal-flash.show { opacity: 1; }
 .modal-actions { display: flex; gap: 8px; }
+
+/* ============ 快速接入（输入面板） ============ */
+.quick-config {
+  margin-bottom: 14px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+}
+.quick-config-label { font-size: 12px; font-weight: 700; color: var(--accent-2); }
+.quick-config-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.quick-chip {
+  padding: 6px 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--fg); font-size: 12px; cursor: pointer; font-family: inherit;
+  transition: all 0.12s;
+}
+.quick-chip:hover { border-color: var(--accent-2); color: #fff; }
+.quick-chip.is-active {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, rgba(108, 124, 255, 0.3), rgba(56, 189, 248, 0.2));
+  color: #fff; font-weight: 600;
+}
+.quick-config-hint { font-size: 11px; color: var(--muted); margin-top: 8px; }
 
 /* ============ 滚动条 ============ */
 ::-webkit-scrollbar { width: 9px; height: 9px; }
