@@ -8,6 +8,8 @@
     "dev": "vite",
     "build": "vite build",
     "build:ext": "vite build --config vite.config.ext.js && node scripts/build-extension.mjs",
+    "build:ssr": "vite build --ssr scripts/ssr-smoke.jsx --outDir .ssr-test --emptyOutDir",
+    "test:ssr": "npm run build:ssr && node .ssr-test/ssr-smoke.js",
     "preview": "vite preview"
   },
   "dependencies": {

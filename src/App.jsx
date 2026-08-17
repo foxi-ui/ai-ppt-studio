@@ -61,6 +61,11 @@ export default function App() {
     setEditingPath(null)
   }, [index])
 
+  // 幻灯片操作（必须先于 commitEdit 声明）
+  const updateSlide = useCallback((id, patch) => {
+    setDeck((d) => (d ? { ...d, slides: d.slides.map((s) => (s.id === id ? { ...s, ...patch } : s)) } : d))
+  }, [])
+
   // 画布选中/就地编辑（PowerPoint 风格）
   const commitEdit = useCallback((path, value) => {
     setEditingPath(null)
@@ -155,10 +160,6 @@ export default function App() {
   }, [text, active, deck?.theme])
 
   // 幻灯片操作
-  const updateSlide = useCallback((id, patch) => {
-    setDeck((d) => (d ? { ...d, slides: d.slides.map((s) => (s.id === id ? { ...s, ...patch } : s)) } : d))
-  }, [])
-
   const addSlide = useCallback(() => {
     setDeck((d) => {
       if (!d) return d

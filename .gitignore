@@ -1,6 +1,7 @@
 node_modules/
 dist/
 extension/
+.ssr-test/
 .npm-cache/
 *.pptx
 .DS_Store
