@@ -35,7 +35,14 @@ export default function App() {
   const [testState, setTestState] = useState(null)
   const [testBusy, setTestBusy] = useState(false)
   const [fullscreen, setFullscreen] = useState(false)
+  const [selectedPath, setSelectedPath] = useState(null)
+  const [editingPath, setEditingPath] = useState(null)
   const abortRef = useRef(null)
+  const slideRef = useRef(null)
+
+  useEffect(() => {
+    slideRef.current = deck?.slides?.[index] || null
+  }, [deck, index])
 
   const active = useMemo(() => activeConfig(settings), [settings])
 
@@ -48,19 +55,71 @@ export default function App() {
     } catch {}
   }, [deck])
 
-  // 键盘翻页
+  // 切换页面时清除选中/编辑状态
+  useEffect(() => {
+    setSelectedPath(null)
+    setEditingPath(null)
+  }, [index])
+
+  // 画布选中/就地编辑（PowerPoint 风格）
+  const commitEdit = useCallback((path, value) => {
+    setEditingPath(null)
+    if (!slideRef.current) return
+    const s = slideRef.current
+    if (path === 'title') updateSlide(s.id, { title: value })
+    else if (path === 'subtitle') updateSlide(s.id, { subtitle: value })
+    else if (path === 'quote') updateSlide(s.id, { quote: value })
+    else if (path === 'author') updateSlide(s.id, { author: value })
+    else {
+      const m = path.match(/^(bullets|right)\.(\d+)$/)
+      if (m) {
+        const key = m[1]
+        const i = Number(m[2])
+        const list = [...(s[key] || [])]
+        if (i < list.length) {
+          if (value) list[i] = value
+          else list.splice(i, 1) // 清空则删除该要点
+          updateSlide(s.id, { [key]: list })
+        }
+      }
+    }
+  }, [updateSlide])
+
+  const deleteSelectedEl = useCallback(() => {
+    const s = slideRef.current
+    if (!s || editingPath) return
+    const m = selectedPath?.match(/^(bullets|right)\.(\d+)$/)
+    if (!m) return
+    const key = m[1]
+    const i = Number(m[2])
+    const list = [...(s[key] || [])]
+    if (i < list.length) {
+      list.splice(i, 1)
+      updateSlide(s.id, { [key]: list })
+    }
+    setSelectedPath(null)
+  }, [selectedPath, editingPath, updateSlide])
+
+  // 键盘翻页 + 选中元素删除
   useEffect(() => {
     const onKey = (e) => {
       if (!deck) return
       const inField = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)
-      if (inField) return
+      if (inField || editingPath) return
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        deleteSelectedEl()
+        return
+      }
       if (e.key === 'ArrowRight' || e.key === 'PageDown') setIndex((i) => (i + 1) % deck.slides.length)
       if (e.key === 'ArrowLeft' || e.key === 'PageUp') setIndex((i) => (i - 1 + deck.slides.length) % deck.slides.length)
-      if (e.key === 'Escape') setFullscreen(false)
+      if (e.key === 'Escape') {
+        setFullscreen(false)
+        setSelectedPath(null)
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [deck])
+  }, [deck, editingPath, deleteSelectedEl])
 
   // 生成
   const runGenerate = useCallback(async (useAI) => {
@@ -280,6 +339,7 @@ export default function App() {
                   onMove={moveSlide}
                   canMove={canMove}
                   onApplyAll={applyStyleAll}
+                  selectedPath={selectedPath}
                 />
               </>
             ) : (
@@ -297,7 +357,18 @@ export default function App() {
 
         <section className="stage-area">
           {deck ? (
-            <Preview deck={deck} index={index} onChangeIndex={setIndex} />
+            <Preview
+              deck={deck}
+              index={index}
+              onChangeIndex={setIndex}
+              interactive={tab === 'edit'}
+              selectedPath={selectedPath}
+              editingPath={editingPath}
+              onSelect={(p) => { setSelectedPath(p); setEditingPath(null) }}
+              onStartEdit={(p) => { setSelectedPath(p); setEditingPath(p) }}
+              onCommitEdit={commitEdit}
+              onCancelEdit={() => setEditingPath(null)}
+            />
           ) : (
             <div className="stage-placeholder">
               <div className="ph-icon">🗂️</div>

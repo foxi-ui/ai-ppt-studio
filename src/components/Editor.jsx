@@ -1,8 +1,14 @@
-// 单页编辑器：排版工具栏 + 内容编辑
+// 单页编辑器：排版工具栏 + 内容编辑（画布选中的元素会联动高亮对应字段）
 import { LAYOUTS } from '../lib/themes.js'
 import FormatToolbar from './FormatToolbar.jsx'
 
-export default function Editor({ slide, themeId, onChange, onDelete, onDuplicate, onMove, canMove, onApplyAll }) {
+const fieldActive = (selectedPath, key) => {
+  if (!selectedPath) return false
+  if (selectedPath === key) return true
+  return key === 'bullets' ? selectedPath.startsWith('bullets.') : key === 'right' ? selectedPath.startsWith('right.') : false
+}
+
+export default function Editor({ slide, themeId, onChange, onDelete, onDuplicate, onMove, canMove, onApplyAll, selectedPath }) {
   if (!slide) return <div className="editor-empty">请选择左侧缩略图或上方胶片条中的一页进行编辑</div>
 
   const set = (patch) => onChange(slide.id, patch)
@@ -32,18 +38,18 @@ export default function Editor({ slide, themeId, onChange, onDelete, onDuplicate
         </div>
       </div>
 
-      <Field label="标题">
+      <Field label="标题" active={fieldActive(selectedPath, 'title')}>
         <input value={slide.title} onChange={(e) => set({ title: e.target.value })} placeholder="幻灯片标题" />
       </Field>
 
       {slide.layout !== 'quote' && (
-        <Field label="副标题（封面 / 章节 / 结尾页展示）">
+        <Field label="副标题（封面 / 章节 / 结尾页展示）" active={fieldActive(selectedPath, 'subtitle')}>
           <input value={slide.subtitle} onChange={(e) => set({ subtitle: e.target.value })} placeholder="可选" />
         </Field>
       )}
 
       {(slide.layout === 'content' || slide.layout === 'twoColumn' || slide.layout === 'section') && (
-        <Field label="要点内容（每行一条）">
+        <Field label="要点内容（每行一条）" active={fieldActive(selectedPath, 'bullets')}>
           <textarea
             rows={6}
             value={(slide.bullets || []).join('\n')}
@@ -54,7 +60,7 @@ export default function Editor({ slide, themeId, onChange, onDelete, onDuplicate
       )}
 
       {slide.layout === 'twoColumn' && (
-        <Field label="右栏 · 对比内容（每行一条）">
+        <Field label="右栏 · 对比内容（每行一条）" active={fieldActive(selectedPath, 'right')}>
           <textarea
             rows={5}
             value={(slide.right || []).join('\n')}
@@ -66,10 +72,10 @@ export default function Editor({ slide, themeId, onChange, onDelete, onDuplicate
 
       {slide.layout === 'quote' && (
         <>
-          <Field label="金句原文">
+          <Field label="金句原文" active={fieldActive(selectedPath, 'quote')}>
             <textarea rows={3} value={slide.quote} onChange={(e) => set({ quote: e.target.value })} placeholder="引用或核心观点" />
           </Field>
-          <Field label="出处 / 作者">
+          <Field label="出处 / 作者" active={fieldActive(selectedPath, 'author')}>
             <input value={slide.author} onChange={(e) => set({ author: e.target.value })} placeholder="可选" />
           </Field>
         </>
@@ -82,9 +88,9 @@ export default function Editor({ slide, themeId, onChange, onDelete, onDuplicate
   )
 }
 
-function Field({ label, children }) {
+function Field({ label, children, active }) {
   return (
-    <label className="field">
+    <label className={`field ${active ? 'is-selected' : ''}`}>
       <span className="field-label">{label}</span>
       {children}
     </label>

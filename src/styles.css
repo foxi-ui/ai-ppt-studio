@@ -334,6 +334,46 @@ select:focus, input:focus, textarea:focus { border-color: var(--accent); box-sha
   font-size: 11px; color: var(--ppt-muted); opacity: 0.9;
 }
 
+/* ============ 画布选中 / 就地编辑 ============ */
+.ppt-editable { cursor: text; }
+.ppt-selected {
+  outline: 2px dashed var(--ppt-accent);
+  outline-offset: 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.ppt-editable-input {
+  display: inline-block;
+  min-width: 2ch;
+  outline: none;
+  border-bottom: 2px solid var(--ppt-accent);
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 2px 2px 0 0;
+  caret-color: var(--ppt-accent);
+}
+.ppt-editable-input:empty::before {
+  content: '输入内容…';
+  color: var(--ppt-muted);
+  opacity: 0.6;
+}
+.stage-hint {
+  position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+  font-size: 12px; color: var(--muted);
+  background: rgba(15, 18, 32, 0.85);
+  border: 1px solid var(--border);
+  padding: 5px 14px; border-radius: 20px;
+  white-space: nowrap; pointer-events: none;
+  z-index: 3;
+}
+.stage-hint.has-selection { color: var(--accent-2); border-color: var(--accent); }
+.field.is-selected {
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  padding: 8px;
+  background: rgba(108, 124, 255, 0.08);
+  box-shadow: 0 0 0 3px rgba(108, 124, 255, 0.12);
+}
+
 /* ============ 全屏放映 ============ */
 .fullscreen {
   position: fixed; inset: 0; z-index: 100;

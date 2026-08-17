@@ -1,9 +1,28 @@
 // 大图预览舞台 + 缩略图胶片条
+// interactive 模式（编辑页签）：单击选中文字元素、双击就地编辑
 import SlideView from './SlideView.jsx'
 import { useScale } from '../hooks/useScale.js'
 import { CANVAS_W, CANVAS_H } from '../lib/themes.js'
 
-export default function Preview({ deck, index, onChangeIndex }) {
+const PATH_LABELS = {
+  title: '标题',
+  subtitle: '副标题',
+  quote: '金句',
+  author: '出处',
+}
+
+export function pathLabel(path) {
+  if (!path) return ''
+  const m = path.match(/^(bullets|right)\.(\d+)$/)
+  if (m) return m[1] === 'right' ? `右栏要点 ${Number(m[2]) + 1}` : `要点 ${Number(m[2]) + 1}`
+  return PATH_LABELS[path] || path
+}
+
+export default function Preview({
+  deck, index, onChangeIndex,
+  interactive = false, selectedPath = null, editingPath = null,
+  onSelect, onStartEdit, onCommitEdit, onCancelEdit,
+}) {
   const [stageRef, scale] = useScale(CANVAS_W, CANVAS_H)
   const slides = deck.slides
   const total = slides.length
@@ -12,7 +31,7 @@ export default function Preview({ deck, index, onChangeIndex }) {
 
   return (
     <div className="preview">
-      <div className="preview-stage" ref={stageRef}>
+      <div className="preview-stage" ref={stageRef} onClick={() => interactive && onSelect(null)}>
         {slides[index] ? (
           <div
             className="preview-scaled"
@@ -22,10 +41,21 @@ export default function Preview({ deck, index, onChangeIndex }) {
               transform: `translate(-50%, -50%) scale(${scale})`,
             }}
           >
-            <SlideView slide={slides[index]} themeId={deck.theme} index={index + 1} total={total} />
+            <SlideView
+              slide={slides[index]} themeId={deck.theme} index={index + 1} total={total}
+              interactive={interactive} selectedPath={selectedPath} editingPath={editingPath}
+              onSelect={onSelect} onStartEdit={onStartEdit} onCommitEdit={onCommitEdit} onCancelEdit={onCancelEdit}
+            />
           </div>
         ) : (
           <div className="preview-empty">暂无幻灯片</div>
+        )}
+        {interactive && (
+          <div className={`stage-hint ${selectedPath ? 'has-selection' : ''}`}>
+            {selectedPath
+              ? `已选中：${pathLabel(selectedPath)} · 双击编辑${selectedPath.startsWith('bullets') || selectedPath.startsWith('right') ? ' · Delete 删除' : ''}`
+              : '💡 单击文字选中，双击直接在画布上编辑'}
+          </div>
         )}
         {total > 1 && (
           <>
