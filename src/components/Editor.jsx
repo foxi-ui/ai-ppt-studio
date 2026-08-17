@@ -1,13 +1,23 @@
-// 单页编辑器：编辑当前选中幻灯片的内容
+// 单页编辑器：排版工具栏 + 内容编辑
 import { LAYOUTS } from '../lib/themes.js'
+import FormatToolbar from './FormatToolbar.jsx'
 
-export default function Editor({ slide, onChange, onDelete, onDuplicate, onMove, canMove }) {
+export default function Editor({ slide, themeId, onChange, onDelete, onDuplicate, onMove, canMove, onApplyAll }) {
   if (!slide) return <div className="editor-empty">请选择左侧缩略图或上方胶片条中的一页进行编辑</div>
 
   const set = (patch) => onChange(slide.id, patch)
+  const setStyle = (patch) => set({ style: { ...(slide.style || {}), ...patch } })
 
   return (
     <div className="editor">
+      <FormatToolbar
+        slide={slide}
+        themeId={themeId}
+        onChange={setStyle}
+        onApplyAll={() => onApplyAll && onApplyAll(slide.style || {})}
+        onReset={() => set({ style: {} })}
+      />
+
       <div className="editor-head">
         <select value={slide.layout} onChange={(e) => set({ layout: e.target.value })}>
           {LAYOUTS.map((l) => (

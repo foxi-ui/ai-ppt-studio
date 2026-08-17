@@ -123,6 +123,8 @@ export function parseOutlineJson(content) {
 }
 
 // 将任意结构的 AI 输出规整为内部数据模型
+import { sanitizeStyle } from './styles.js'
+
 export function normalizeDeck(raw) {
   const slides = (Array.isArray(raw.slides) ? raw.slides : []).map((s, i) => {
     const layout = ['title', 'content', 'section', 'twoColumn', 'quote', 'closing'].includes(s?.layout)
@@ -138,6 +140,7 @@ export function normalizeDeck(raw) {
       quote: str(s?.quote),
       author: str(s?.author),
       notes: str(s?.notes),
+      style: sanitizeStyle(s?.style),
     }
   })
 

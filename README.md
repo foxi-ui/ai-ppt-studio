@@ -9,6 +9,7 @@
 - 🛠 **本地生成兜底**：不配置任何 API 也能用，内置规则引擎按标题 / 列表 / 段落自动拆分
 - 🎨 **6 套主题**：深海蓝 / 极简白 / 自然绿 / 暖阳橙 / 墨黑 / 幻紫，网页预览与 PPTX 导出同源配色
 - 📝 **逐页编辑**：修改标题、要点、双栏内容、金句、演讲者备注；增删、复制、排序页面
+- 📐 **排版工具栏**（参考微软 PowerPoint）：逐页调整标题/正文字号、行距、要点间距、标题/正文/强调色，支持「重置」与「应用到全部」，预览与 PPTX 导出所见即所得
 - 🖥 **实时预览**：16:9 大图预览 + 缩略图胶片条 + 全屏放映模式（←/→ 翻页，Esc 退出）
 - 📥 **一键导出**：浏览器端直接生成标准 .pptx 文件（含演讲者备注）
 - 💾 **本地持久化**：API 设置与演示文稿草稿自动保存在浏览器 localStorage
@@ -55,12 +56,14 @@ ai-ppt-studio/
     │   ├── ai.js                # OpenAI 兼容客户端 + JSON 鲁棒解析 + 数据规整
     │   ├── fallback.js          # 本地规则生成引擎（无 API 兜底）
     │   ├── themes.js            # 主题色板 / 布局定义 / 画布尺寸
+    │   ├── styles.js            # 逐页排版模型（字号/行距/间距/颜色，预览与导出共用）
     │   ├── providers.js         # 主流 AI 服务商预设（接口地址 + 默认模型）
     │   ├── settings.js          # API 配置数据模型 / 持久化 / 旧结构迁移
     │   └── exportPptx.js        # pptxgenjs 导出
     ├── components/
     │   ├── InputPanel.jsx       # 文字输入 + 生成按钮
     │   ├── SettingsModal.jsx    # AI 接口配置弹框（服务商预设 + 多配置管理）
+    │   ├── FormatToolbar.jsx    # 排版工具栏（字号/行距/间距/颜色）
     │   ├── Editor.jsx           # 单页编辑器
     │   ├── Preview.jsx          # 大图预览 + 胶片条
     │   └── SlideView.jsx        # 960x540 幻灯片渲染器
@@ -115,8 +118,9 @@ npm run build:ext        # 输出到 extension/ 目录（已 gitignore）
 
 ```bash
 node test-smoke.mjs     # 本地生成引擎 + AI JSON 解析冒烟测试
-node test-export.mjs    # PPTX 导出冒烟测试（生成 smoke-test.pptx）
+node test-export.mjs    # PPTX 导出冒烟测试（含排版覆盖，生成 smoke-test.pptx）
 node test-settings.mjs  # 配置模型迁移 + 服务商预设完整性测试
+node test-styles.mjs    # 排版样式模型（默认值/覆盖/非法回退/sanitize）测试
 ```
 
 ## 文档

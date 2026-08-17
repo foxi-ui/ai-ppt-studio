@@ -150,6 +150,11 @@ export default function App() {
 
   const setTheme = useCallback((t) => setDeck((d) => (d ? { ...d, theme: t } : d)), [])
 
+  // 把某页的排版覆盖项应用到所有页
+  const applyStyleAll = useCallback((patch) => {
+    setDeck((d) => (d ? { ...d, slides: d.slides.map((s) => ({ ...s, style: { ...(s.style || {}), ...patch } })) } : d))
+  }, [])
+
   // 连接测试（对指定配置）
   const testConnection = useCallback(async (cfg) => {
     if (!cfg) return
@@ -268,11 +273,13 @@ export default function App() {
                 <button className="btn btn-secondary btn-block" onClick={addSlide}>＋ 新增幻灯片</button>
                 <Editor
                   slide={slide}
+                  themeId={deck.theme}
                   onChange={updateSlide}
                   onDelete={deleteSlide}
                   onDuplicate={duplicateSlide}
                   onMove={moveSlide}
                   canMove={canMove}
+                  onApplyAll={applyStyleAll}
                 />
               </>
             ) : (
