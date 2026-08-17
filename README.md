@@ -23,6 +23,13 @@ npm install          # 若 ~/.npm 权限异常，可用 npm install --cache ./.n
 npm run dev          # 开发模式，浏览器打开 http://localhost:5173
 ```
 
+也可以使用 pnpm（`pnpm-lock.yaml` 已纳入版本管理，esbuild 构建脚本已在 `pnpm-workspace.yaml` 放行）：
+
+```bash
+pnpm install
+pnpm dev             # 同样打开 http://localhost:5173
+```
+
 生产构建：
 
 ```bash
