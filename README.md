@@ -93,6 +93,24 @@ AI 生成结果约定为如下 JSON（`SYSTEM_PROMPT` 会要求模型严格遵�
 - 若你的服务在浏览器跨域被拦截，可在本地起一个代理转发，或使用支持 CORS 的服务商。
 - 导出使用 [pptxgenjs](https://gitbrent.github.io/PptxGenJS/)，纯浏览器端生成，无需后端。
 
+## Chrome 插件打包
+
+应用可一键打包成 Chrome 扩展程序（Manifest V3），点击工具栏图标即可在新标签页打开完整应用：
+
+```bash
+npm run build:ext        # 输出到 extension/ 目录（已 gitignore）
+```
+
+**安装**：打开 `chrome://extensions` → 开启「开发者模式」→「加载已解压的扩展程序」→ 选择 `extension/` 目录。
+
+**插件行为**：
+- 点击工具栏图标 → 新标签页打开应用；安装后首次自动打开一次
+- `host_permissions: ["http://*/*", "https://*/*"]`：因为你可能配置任意 AI 服务商（含 `http://localhost:11434` 的 Ollama），安装时会提示「读取和更改所有网站的数据」，这是 AI 请求所需
+- `clipboardRead` 权限：支撑配置弹框里的「一键粘贴 Key」
+- 配置与草稿仍保存在插件独立的 localStorage 中
+
+**重新打包**：改完代码后重跑 `npm run build:ext`，再到 `chrome://extensions` 点该插件上的「刷新」即可。
+
 ## 测试
 
 ```bash

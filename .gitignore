@@ -1,5 +1,6 @@
 node_modules/
 dist/
+extension/
 .npm-cache/
 *.pptx
 .DS_Store
